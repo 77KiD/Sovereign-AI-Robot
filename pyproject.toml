@@ -1,0 +1,8 @@
+[project]
+name = "sovereign-ai-robot"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4,<5", "PyYAML>=6,<7"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<9"]

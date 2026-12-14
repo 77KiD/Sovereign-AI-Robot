@@ -1,0 +1,11 @@
+system:
+  mode: simulation
+hardware:
+  platform: desktop
+  device: cuda
+modules:
+  asr: pending
+  vision: pending
+  llm: pending
+safety:
+  allow_real_robot: false
