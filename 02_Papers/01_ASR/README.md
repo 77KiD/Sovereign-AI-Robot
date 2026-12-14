@@ -6,4 +6,4 @@
 - [WeNet](https://arxiv.org/abs/2102.01547)
 - [WeNet 2.0](https://arxiv.org/abs/2203.15455)
 
-以共同音訊、標註及指標比較；尚未重現模型。
+以共同音訊、標註及指標比較；尚未重現模型。共同介面與各方法對應見 [ASR 共同介面研究筆記](common_interface.md)。
