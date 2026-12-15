@@ -5,3 +5,5 @@
 | 資料集 | 用途 | 狀態 |
 |---|---|---|
 | [ASR_Commands](ASR_Commands/README.md) | 五種 ASR 方法的共用測試集 | 規格與句表已建立，尚未錄音 |
+
+公開資料庫的調查與建議見 [public_sources.md](public_sources.md)。
