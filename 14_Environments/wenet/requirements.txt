@@ -1,0 +1,3 @@
+-r ../common.txt
+torchaudio
+wenet @ git+https://github.com/wenet-e2e/wenet.git

@@ -52,16 +52,16 @@ flowchart TD
 ```powershell
 git clone https://github.com/77KiD/Sovereign-AI-Robot.git
 cd Sovereign-AI-Robot
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[test,asr]"
+python -m pip install -e ".[test,asr]"          # 僅共用骨架與測試
+.\14_Environments\setup_env.ps1 -Model whisper   # 模型環境，建立於 .venvs\whisper
+.\.venvs\whisper\Scripts\Activate.ps1
 python -m pytest
 python main.py
 ```
-主程式僅檢查初始設定，不執行 ASR 或控制手臂。Python 3.10 以上為共用骨架需求，各模型的 Python、CUDA、PyTorch 版本須另行確認。
+主程式僅檢查設定，不控制手臂。單檔辨識用 `python run_asr.py sample.wav`；環境建立見 [14_Environments](14_Environments/README.md)。Python 3.10 以上為共用骨架需求，各模型的 Python、CUDA、PyTorch 版本須另行確認。
 
 ## 共同開發原則
 各候選方法使用獨立環境與 adapter；共用資料格式與測試集。每次實驗記錄資料、模型、程式版本、硬體及參數。模型權重、大型音訊與敏感資訊不提交 Git。正式控制前須驗證安全機制及硬體協定。
 
 ## 狀態
-初始骨架、ASR 共同介面、五個 adapter 骨架、JSON Schema、WAV 驗證、CER/RTF 程式及介面測試已建立；模型實際推論、實體控制與 Jetson 部署尚未完成。
+共用介面、Schema、前處理與驗證工具、系統設定、五個模型環境定義、測試集規格及評估程式已建立。Whisper 與 Zipformer 已在 CPU 上實際推論（各 1 句冒煙測試）；SenseVoice、WeNet、WeNet 2.0 的實際推論、測試集錄音、GPU 驗證、實體控制與 Jetson 部署尚未完成。

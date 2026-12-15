@@ -1,6 +1,6 @@
 # ASR 共同介面研究筆記
 
-日期：2026-12-14｜狀態：介面與 adapter 已寫成，五個模型皆**尚未實際推論**（未安裝套件與權重）。
+日期：2026-12-14｜狀態：Whisper 與 Zipformer 已經共同介面實際推論（CPU，見 EXP-ASR-001、EXP-ASR-002）；SenseVoice、WeNet、WeNet 2.0 的 adapter 已寫成但**尚未實際推論**。
 
 ## 1. 為什麼先做共同介面
 五篇論文的解碼方式不同（自回歸、CTC、Transducer、CTC＋重新評分），官方程式的輸入、輸出也不同。若各自量測，前處理、計時範圍、簡繁與標點處理的差異會混進 CER 與 RTF。共同介面把這些步驟固定下來，使比較只反映模型本身。
@@ -9,14 +9,15 @@
 程式：`04_Shared/Interfaces/asr_interface.py`；輸出格式：`04_Shared/Schemas/asr_result.schema.json`（v1.1）。
 
 ```
-WAV ─ validate_wav ─┬─ _infer()（各 adapter）─ strip_tags ─ 簡轉繁 ─ 結果 dict
-                    └────────── latency_ms 計時範圍 ──────────┘
+WAV ─ validate_wav ─┬─ 音量門檻 ─ _infer()（各 adapter）─ strip_tags ─ 簡轉繁 ─ 結果 dict
+                    └──────────────── latency_ms 計時範圍 ────────────────┘
 ```
 
 | 由共同層負責 | 由 adapter 負責 |
 |---|---|
 | 檢查 WAV 為 16 kHz、單聲道、PCM16 | 載入模型（`_load`） |
 | 計時、音訊長度、RTF | 呼叫官方 API，回傳原始文字（`_infer`） |
+| 音量門檻：低於 `min_rms_dbfs` 直接回傳 `no_speech` | |
 | 移除 `<\|…\|>` 標記、簡轉繁（OpenCC `s2tw`） | 把共用設定轉成該模型的參數 |
 | 例外轉成 `status: error`，不中斷下游 | 釋放資源（`_release`） |
 
@@ -34,6 +35,7 @@ WAV ─ validate_wav ─┬─ _infer()（各 adapter）─ strip_tags ─ 簡�
 
 設計取捨：
 - `transcribe()` 不拋例外。語意解析只需判斷 `status`，手臂流程不會因 ASR 失敗而中斷。
+- 音量門檻來自實測：Whisper turbo 與 Zipformer 對全零靜音會輸出文字，且模型自身指標無法分辨（EXP-ASR-001、002）。門檻擋不住噪音，工廠環境仍需 VAD。
 - 第一階段只評估整段辨識。`StreamingASRInterface` 已定義但未實作，選型後再決定是否需要。
 - 領域詞彙以 `ASRConfig.hotwords` 統一輸入，各方法的實際作用不同（見下表），記錄於 `capabilities.hotwords`。
 
@@ -42,7 +44,7 @@ WAV ─ validate_wav ─┬─ _infer()（各 adapter）─ strip_tags ─ 簡�
 
 | 方法 | adapter 呼叫的官方 API | 原始輸出 | 領域詞彙 | adapter 內的處理 |
 |---|---|---|---|---|
-| Whisper | `whisper.load_model()`、`model.transcribe(波形, language, temperature, initial_prompt…)` | `dict(text, segments, language)` | `initial_prompt`，僅軟性提示 | 直接傳波形，免 ffmpeg；`temperature=0`、不延續前文 |
+| Whisper | `whisper.load_model()`、`model.transcribe(波形, language, initial_prompt…)` | `dict(text, segments, language)` | `initial_prompt`，僅軟性提示 | 直接傳波形，免 ffmpeg；溫度用官方預設回退、不延續前文 |
 | SenseVoice-Small | `funasr.AutoModel().generate(input, cache={}, language, use_itn)` | `[{"key","text"}]`，文字帶語言、情緒、事件標記 | 無 | 不掛 VAD、`use_itn=False`；標記存入 `extras.tags` |
 | Zipformer | `sherpa_onnx.OfflineRecognizer.from_transducer(encoder, decoder, joiner, tokens…)` | `stream.result.text／tokens／timestamps` | `create_stream(hotwords=…)`，需 `modified_beam_search` | 熱詞轉成「字 字/字 字」格式 |
 | WeNet | `wenet.load_model()`、`model.decode(['attention_rescoring'], …)` | `DecodeResult(tokens, confidence, times)` | 不使用 | 固定 `reverse_weight=0` |
@@ -60,20 +62,25 @@ WAV ─ validate_wav ─┬─ _infer()（各 adapter）─ strip_tags ─ 簡�
 ## 5. 待決事項
 | 項目 | 說明 |
 |---|---|
-| WeNet（2021）基準 | 尋找原始 U2 權重，或在報告中註明以 U2++ 關閉反向評分近似 |
-| Zipformer 中文權重 | 尚未選定；須確認訓練資料、簡繁、授權與模型大小 |
+| WeNet（2021）基準 | 已決定：以 U2++ 關閉反向評分近似，報告須註明 |
+| Zipformer 中文權重 | 冒煙測試暫用 `sherpa-onnx-zipformer-multi-zh-hans-2023-9-2`；正式候選、授權、fp32 或 int8 待定 |
+| Zipformer 解碼方式 | greedy 在 int8 出現截斷；是否統一採 `modified_beam_search` 待定 |
+| VAD 前級 | 音量門檻擋不住噪音；是否加入共用 VAD（例：Silero VAD）待定 |
 | 熱詞的簡繁 | 權重多以簡體訓練；熱詞可能須以簡體輸入才會生效，待實測 |
-| 數字寫法 | 「3 號」與「三號」在 CER 視為錯誤；須於資料集標註規範統一，或在評估前正規化 |
+| 數字寫法 | 測試集標註一律用國字（見 `05_Datasets/ASR_Commands`）；模型輸出阿拉伯數字時仍算錯，是否在評估前正規化待定 |
 | 簡轉繁設定 | 暫用 `s2tw`（逐字）；`s2twp` 會改寫詞彙，可能影響 CER |
 | WeNet 解碼參數 | `ctc_weight=0.5`、`reverse_weight=0.3`、`beam_size=10` 為暫定值，須對照權重所附設定 |
 | 暖機 | GPU 首次推論較慢；RTF 量測前須先暖機，次數待定 |
 | 各權重授權 | 程式授權：Whisper、SenseVoice 為 MIT，WeNet、icefall 為 Apache-2.0；WeNet 權重授權依訓練資料集而定 |
 
 ## 6. 使用方式
+先依 `14_Environments/README.md` 建立模型環境並啟用。
 ```powershell
-python -m pip install -e ".[test,asr]"
-python -m pytest
-python run_asr.py --model mock sample.wav
-python run_asr.py --model whisper --device cuda --hotwords 齒輪 夾爪 sample.wav
+python -m pytest                                    # 介面與工具測試
+python main.py                                      # 檢查 system.yaml
+python run_asr.py sample.wav                        # 依 system.yaml 的 asr 設定辨識
+python run_asr.py --model whisper --model-name tiny --hotwords 齒輪 夾爪 sample.wav
+python 04_Shared/Utils/audio_utils.py 原始.wav 轉換後.wav
+python 04_Shared/Utils/json_validator.py asr_result 結果.json
+python evaluate_asr.py 05_Datasets/ASR_Commands/manifest.jsonl --model whisper
 ```
-各模型的套件（`openai-whisper`、`funasr`、`sherpa-onnx`、`wenet`）裝在各自環境，見 `14_Environments`。

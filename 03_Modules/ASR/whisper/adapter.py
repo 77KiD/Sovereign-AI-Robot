@@ -2,6 +2,8 @@
 
 依據 whisper/transcribe.py：transcribe() 接受 np.ndarray，回傳 dict(text, segments, language)。
 直接傳入波形可避開 load_audio() 對 ffmpeg 的相依。
+溫度沿用官方預設的回退序列：實測固定 temperature=0 時，base、small 在靜音輸入會輸出
+重複幻覺文字（EXP-ASR-001）。
 """
 from pathlib import Path
 
@@ -21,7 +23,6 @@ class WhisperAdapter(ASRInterface):
         opts = {
             'language': self.config.language,
             'task': 'transcribe',
-            'temperature': 0.0,                    # 關閉溫度回退，結果可重現
             'condition_on_previous_text': False,   # 單句指令，降低幻覺延續
             'fp16': self.config.device.startswith('cuda'),
             **self.config.options,

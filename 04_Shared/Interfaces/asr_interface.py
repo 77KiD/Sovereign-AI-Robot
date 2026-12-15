@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import time
 import uuid
-import wave
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
 
-from Utils.audio_utils import validate_wav
+from Utils.audio_utils import audio_stats, validate_wav
 from Utils.text_utils import make_converter, strip_tags
 
 SCHEMA_VERSION = '1.1'
@@ -29,6 +28,7 @@ class ASRConfig:
     language: str = 'zh'
     hotwords: list[str] = field(default_factory=list)   # 領域詞彙，例：齒輪、夾爪、復歸
     chinese_variant: Optional[str] = 's2tw'             # OpenCC 設定；None 表示不轉換
+    min_rms_dbfs: Optional[float] = None                # 音量門檻；低於則回傳 no_speech，不呼叫模型
     options: dict[str, Any] = field(default_factory=dict)
 
 
@@ -98,7 +98,7 @@ class ASRInterface(ABC):
     def transcribe(self, audio_path: Path, request_id: Optional[str] = None) -> dict:
         """辨識單一語句（整段 WAV），永遠回傳符合 Schema 的 dict，不拋出例外。
 
-        latency_ms 涵蓋特徵擷取、推論與文字後處理，不含模型載入。
+        latency_ms 涵蓋音量檢查、特徵擷取、推論與文字後處理，不含模型載入。
         """
         result: dict[str, Any] = {
             'schema_version': SCHEMA_VERSION,
@@ -113,10 +113,14 @@ class ASRInterface(ABC):
                 raise RuntimeError('Model not loaded: call load_model() first')
             audio_path = Path(audio_path)
             validate_wav(audio_path)
-            with wave.open(str(audio_path), 'rb') as audio:
-                duration = audio.getnframes() / audio.getframerate()
             start = time.perf_counter()
-            raw = self._infer(audio_path)
+            stats = audio_stats(audio_path)
+            duration = stats['duration_s']
+            gate = self.config.min_rms_dbfs
+            if gate is not None and stats['rms_dbfs'] < gate:
+                raw = RawOutput(text='', no_speech=True, extras={'skipped': 'below_min_rms_dbfs'})
+            else:
+                raw = self._infer(audio_path)
             text = self._converter(strip_tags(raw.text)).strip()
             latency = time.perf_counter() - start
         except Exception as exc:  # 介面約定：錯誤以 status 表示，不中斷下游流程

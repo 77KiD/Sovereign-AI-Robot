@@ -1,11 +1,25 @@
+# 共用系統設定。由 04_Shared/Config/loader.py 讀取並檢查。
 system:
-  mode: simulation
+  mode: simulation            # 目前只允許 simulation
 hardware:
-  platform: desktop
-  device: cuda
+  platform: desktop           # desktop / jetson_orin_nano
+  device: cpu                 # cpu / cuda；各模組未另行指定時沿用
+audio:                        # ASR 共同輸入規格，變更須同步修改 Utils/audio_utils.py
+  sample_rate: 16000
+  channels: 1
+  sample_width_bytes: 2
+asr:
+  adapter: whisper            # whisper / sensevoice / zipformer / wenet / wenet2；選型前以 whisper 為基準
+  model_name: small           # 權重名稱或本機模型目錄
+  device: null                # null 表示沿用 hardware.device
+  language: zh
+  chinese_variant: s2tw       # OpenCC 設定；null 表示不轉換
+  min_rms_dbfs: -60           # 低於此音量直接回傳 no_speech，不呼叫模型；null 表示停用（暫定值）
+  hotwords: []                # 領域詞彙，例：[齒輪, 夾爪, 復歸]
+  options: {}                 # 模型專屬參數
 modules:
-  asr: pending
+  asr: baseline               # pending / baseline / selected
   vision: pending
   llm: pending
 safety:
-  allow_real_robot: false
+  allow_real_robot: false     # 實體控制尚未實作，必須為 false

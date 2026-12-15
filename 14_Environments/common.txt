@@ -1,0 +1,7 @@
+# 共用骨架、評估與測試所需；每個模型環境都安裝
+jsonschema>=4,<5
+PyYAML>=6,<7
+numpy
+scipy
+opencc-python-reimplemented
+pytest>=8,<9

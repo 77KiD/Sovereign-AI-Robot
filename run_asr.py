@@ -2,7 +2,9 @@
 
 須放在專案根目錄：若放在 03_Modules/ASR 內，該目錄的 whisper、wenet 資料夾會遮蔽同名套件。
 
-範例：python run_asr.py --model whisper --device cuda --hotwords 齒輪 夾爪 sample.wav
+未指定的參數沿用 04_Shared/Config/system.yaml 的 asr 區段。
+範例：python run_asr.py sample.wav
+      python run_asr.py --model whisper --model-name tiny --hotwords 齒輪 夾爪 sample.wav
 """
 import argparse
 import json
@@ -13,22 +15,34 @@ ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT / '04_Shared'), str(ROOT / '03_Modules')]
 
 from ASR.registry import ADAPTERS, create  # noqa: E402
-from Interfaces.asr_interface import ASRConfig  # noqa: E402
+from Config.loader import asr_config, load_config  # noqa: E402
+from Utils.json_validator import validate  # noqa: E402
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('wav', type=Path)
-    parser.add_argument('--model', required=True, choices=sorted(ADAPTERS))
-    parser.add_argument('--model-name', default='', help='權重名稱或本機模型目錄')
-    parser.add_argument('--device', default='cpu')
-    parser.add_argument('--hotwords', nargs='*', default=[])
+    parser.add_argument('--model', choices=sorted(ADAPTERS))
+    parser.add_argument('--model-name', help='權重名稱或本機模型目錄')
+    parser.add_argument('--device')
+    parser.add_argument('--hotwords', nargs='*')
     parser.add_argument('--no-convert', action='store_true', help='不做簡轉繁')
     args = parser.parse_args()
-    config = ASRConfig(model_name=args.model_name, device=args.device, hotwords=args.hotwords,
-                       chinese_variant=None if args.no_convert else 's2tw')
-    with create(args.model, config) as asr:
-        print(json.dumps(asr.transcribe(args.wav), ensure_ascii=False, indent=2))
+    name, config = asr_config(load_config())
+    if args.model and args.model != name:
+        name, config.model_name, config.options = args.model, '', {}
+    if args.model_name is not None:
+        config.model_name = args.model_name
+    if args.device:
+        config.device = args.device
+    if args.hotwords is not None:
+        config.hotwords = args.hotwords
+    if args.no_convert:
+        config.chinese_variant = None
+    with create(name, config) as asr:
+        result = asr.transcribe(args.wav)
+    validate(result, 'asr_result')
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

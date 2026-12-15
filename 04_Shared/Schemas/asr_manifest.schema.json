@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "共用語音測試集清單的一列（manifest.jsonl 每行一筆）",
+  "type": "object",
+  "required": ["id", "wav", "text", "category"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+    "wav": {"type": "string", "description": "相對於 manifest 所在資料夾的路徑", "pattern": "\\.wav$"},
+    "text": {"type": "string", "description": "標註文字（繁體）；category 為 negative 時必須為空字串"},
+    "category": {"enum": ["pick_place", "motion", "gripper", "system", "out_of_domain", "negative"]},
+    "sentence_id": {"type": "string", "description": "對應 sentences.tsv 的編號"},
+    "speaker": {"type": "string"},
+    "condition": {"enum": ["quiet", "factory_noise", "far_field"]},
+    "keywords": {"type": "array", "items": {"type": "string"}, "description": "語意關鍵詞，須全部出現才算指令可用"}
+  },
+  "allOf": [
+    {"if": {"properties": {"category": {"const": "negative"}}},
+     "then": {"properties": {"text": {"const": ""}}},
+     "else": {"properties": {"text": {"minLength": 1}}}}
+  ],
+  "additionalProperties": false
+}

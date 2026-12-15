@@ -1,0 +1,3 @@
+-r ../common.txt
+torchaudio
+funasr>=1.3.26

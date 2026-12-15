@@ -1,0 +1,37 @@
+sentence_id	category	text	keywords
+P01	pick_place	把齒輪放到托盤上	齒輪,托盤
+P02	pick_place	把紅色方塊移到藍色盒子裡	紅色方塊,藍色盒子
+P03	pick_place	夾起左邊的螺絲	夾起,左邊,螺絲
+P04	pick_place	把軸承放到工作台中央	軸承,工作台,中央
+P05	pick_place	將小齒輪疊在大齒輪上面	小齒輪,大齒輪,上面
+P06	pick_place	把托盤上的零件放回料盒	托盤,零件,料盒
+P07	pick_place	拿起綠色圓柱放到右邊	綠色圓柱,右邊
+P08	pick_place	把螺帽放進三號料盒	螺帽,三號料盒
+P09	pick_place	將最靠近你的方塊拿起來	最靠近,方塊,拿起
+P10	pick_place	把黃色方塊放在紅色方塊旁邊	黃色方塊,紅色方塊,旁邊
+M01	motion	手臂往上移動五公分	往上,五公分
+M02	motion	向左移動十公分	向左,十公分
+M03	motion	往前伸出二十公分	往前,二十公分
+M04	motion	第六軸順時針旋轉九十度	第六軸,順時針,九十度
+M05	motion	移動到工作台上方	工作台,上方
+M06	motion	降低速度到百分之三十	速度,百分之三十
+M07	motion	往下移動兩公分後停止	往下,兩公分,停止
+M08	motion	回到上一個位置	上一個位置
+G01	gripper	打開夾爪	打開,夾爪
+G02	gripper	關閉夾爪	關閉,夾爪
+G03	gripper	夾爪張開一半	夾爪,一半
+G04	gripper	輕輕夾住零件	夾住,零件
+G05	gripper	放開手上的東西	放開
+S01	system	停止	停止
+S02	system	緊急停止	緊急停止
+S03	system	復歸	復歸
+S04	system	回到原點	原點
+S05	system	暫停目前的動作	暫停
+S06	system	繼續執行	繼續
+S07	system	取消這個任務	取消
+S08	system	重複上一個動作	重複,上一個動作
+O01	out_of_domain	今天天氣怎麼樣	
+O02	out_of_domain	幫我訂一張到台北的車票	
+O03	out_of_domain	現在幾點了	
+O04	out_of_domain	午餐想吃什麼	
+O05	out_of_domain	把那台機器的螺絲全部拆掉	
