@@ -21,7 +21,8 @@
       ]
     },
     "text": {
-      "type": "string"
+      "type": "string",
+      "description": "後處理後文字（移除標記、繁體），供語意解析使用"
     },
     "is_final": {
       "type": "boolean"
@@ -32,8 +33,123 @@
     },
     "latency_ms": {
       "type": "number",
+      "minimum": 0,
+      "description": "特徵擷取、推論與後處理時間，不含模型載入"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "raw_text": {
+      "type": "string",
+      "description": "模型原始輸出，未移除標記、未轉繁體"
+    },
+    "language": {
+      "type": "string"
+    },
+    "audio_duration_s": {
+      "type": "number",
       "minimum": 0
+    },
+    "rtf": {
+      "type": "number",
+      "minimum": 0
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "type",
+        "message"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "extras": {
+      "type": "object",
+      "description": "模型專屬資訊，下游不得依賴"
     }
   },
-  "additionalProperties": true
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "error"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "text": {
+            "const": ""
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "no_speech"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "text": {
+            "const": ""
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "success"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "latency_ms",
+          "audio_duration_s"
+        ],
+        "properties": {
+          "text": {
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ]
 }

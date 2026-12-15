@@ -1,0 +1,22 @@
+{
+  "model": "whisper",
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+  "packages": {
+    "torch": "2.15.0",
+    "openai-whisper": "20250625",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "opencc-python-reimplemented": "0.1.7",
+    "jsonschema": "4.26.0",
+    "PyYAML": "6.0.4"
+  },
+  "imports": {
+    "whisper": "ok",
+    "opencc": "ok",
+    "jsonschema": "ok",
+    "yaml": "ok",
+    "scipy.signal": "ok"
+  },
+  "cuda_available": false
+}

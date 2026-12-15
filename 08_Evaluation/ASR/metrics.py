@@ -1,3 +1,15 @@
+import unicodedata
+
+
+def normalize_for_cer(text: str) -> str:
+    """CER 前的共同正規化：NFKC（全形轉半形）、轉小寫、移除標點與空白。
+
+    不處理數字寫法（3 與 三）及簡繁差異；簡繁由共同介面統一，數字寫法待資料集規範。
+    """
+    text = unicodedata.normalize('NFKC', text).lower()
+    return ''.join(c for c in text if unicodedata.category(c)[0] not in 'PZSC')
+
+
 def edit_distance(a: str, b: str) -> int:
     row = list(range(len(b)+1))
     for i, x in enumerate(a, 1):

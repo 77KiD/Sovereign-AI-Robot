@@ -6,3 +6,8 @@ dependencies = ["jsonschema>=4,<5", "PyYAML>=6,<7"]
 
 [project.optional-dependencies]
 test = ["pytest>=8,<9"]
+asr = ["numpy", "scipy", "opencc-python-reimplemented"]
+
+[tool.pytest.ini_options]
+testpaths = ["13_Tests"]
+pythonpath = ["04_Shared", "03_Modules", "08_Evaluation"]

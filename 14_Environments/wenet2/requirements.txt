@@ -1,0 +1,2 @@
+# WeNet 2.0 與 WeNet 使用同一套件，差異只在解碼參數
+-r ../wenet/requirements.txt

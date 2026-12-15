@@ -5,6 +5,7 @@
 ## 研究文件
 - [研究目的與預期產出](01_Research/research_objective.md)
 - [系統架構與功能介面](01_Research/system_architecture.md)
+- [ASR 三階段研究計畫](01_Research/asr_research_plan.md)
 - [研究進度](01_Research/progress.md)
 - [技術決策紀錄](01_Research/decision_log.md)
 - [五篇 ASR 候選論文](02_Papers/01_ASR/README.md)
@@ -52,15 +53,16 @@ flowchart TD
 ```powershell
 git clone https://github.com/77KiD/Sovereign-AI-Robot.git
 cd Sovereign-AI-Robot
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install PyYAML jsonschema pytest
+python -m pip install -e ".[test,asr]"          # 僅共用骨架與測試
+.\14_Environments\setup_env.ps1 -Model whisper   # 模型環境，建立於 .venvs\whisper
+.\.venvs\whisper\Scripts\Activate.ps1
+python -m pytest
 python main.py
 ```
-主程式僅檢查初始設定，不執行 ASR 或控制手臂。Python 3.10 以上為共用骨架需求，各模型的 Python、CUDA、PyTorch 版本須另行確認。
+主程式僅檢查設定，不控制手臂。單檔辨識用 `python run_asr.py sample.wav`；環境建立見 [14_Environments](14_Environments/README.md)。Python 3.10 以上為共用骨架需求，各模型的 Python、CUDA、PyTorch 版本須另行確認。
 
 ## 共同開發原則
 各候選方法使用獨立環境與 adapter；共用資料格式與測試集。每次實驗記錄資料、模型、程式版本、硬體及參數。模型權重、大型音訊與敏感資訊不提交 Git。正式控制前須驗證安全機制及硬體協定。
 
 ## 狀態
-初始骨架、ASR 介面、JSON Schema、WAV 驗證及 CER/RTF 程式已建立；模型推論、測試、實體控制與 Jetson 部署尚未完成。
+共用介面、Schema、前處理與驗證工具、系統設定、五個模型環境定義、測試集規格及評估程式已建立。Whisper、Zipformer 與 SenseVoice 已在 CPU 上實際推論（各 1 句冒煙測試）；WeNet、WeNet 2.0 的實際推論、測試集錄音、GPU 驗證、實體控制與 Jetson 部署尚未完成。

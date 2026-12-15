@@ -1,0 +1,57 @@
+{
+  "adapter": "whisper",
+  "config": {
+    "model_name": "base",
+    "device": "cpu",
+    "language": "zh",
+    "hotwords": [],
+    "chinese_variant": "s2tw",
+    "min_rms_dbfs": -60,
+    "options": {}
+  },
+  "manifest": "05_Datasets/ASR_Public/aishell1_test500/manifest.jsonl",
+  "warmup": 1,
+  "load_time_ms": 1965.5393270004424,
+  "peak_memory_mb": 1008.15234375,
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "packages": {
+      "torch": "2.15.0",
+      "openai-whisper": "20250625",
+      "numpy": "2.5.5",
+      "opencc-python-reimplemented": "0.1.7"
+    },
+    "git_commit": "e0f0a35",
+    "cuda": false
+  },
+  "overall": {
+    "count": 500,
+    "errors": 0,
+    "cer": 0.20209539564378273,
+    "sentence_accuracy": 0.182,
+    "missed_speech": 0,
+    "rtf_median": 0.08709489263930179,
+    "rtf_p95": 0.1283666400237233,
+    "rtf_max": 0.5300434787077767,
+    "latency_ms_median": 409.74930500033224,
+    "latency_ms_p95": 530.6040579998808,
+    "latency_ms_max": 2937.5009589984984
+  },
+  "by_category": {
+    "general": {
+      "count": 500,
+      "errors": 0,
+      "cer": 0.20209539564378273,
+      "sentence_accuracy": 0.182,
+      "missed_speech": 0,
+      "rtf_median": 0.08709489263930179,
+      "rtf_p95": 0.1283666400237233,
+      "rtf_max": 0.5300434787077767,
+      "latency_ms_median": 409.74930500033224,
+      "latency_ms_p95": 530.6040579998808,
+      "latency_ms_max": 2937.5009589984984
+    }
+  }
+}

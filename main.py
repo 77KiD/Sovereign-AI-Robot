@@ -1,11 +1,16 @@
+import sys
 from pathlib import Path
-import yaml
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / '04_Shared'))
+
+from Config.loader import load_config  # noqa: E402
+
 
 def main() -> None:
-    cfg = yaml.safe_load((Path(__file__).resolve().parent / '04_Shared/Config/system.yaml').read_text(encoding='utf-8'))
-    if cfg['system']['mode'] != 'simulation' or cfg['safety']['allow_real_robot']:
-        raise RuntimeError('Physical robot control is not implemented')
-    print('Research scaffold ready; ASR implementation pending.')
+    cfg = load_config()
+    print(f"Config OK: mode={cfg['system']['mode']}, ASR adapter={cfg['asr']['adapter']} ({cfg['modules']['asr']}).")
+
 
 if __name__ == '__main__':
     main()
