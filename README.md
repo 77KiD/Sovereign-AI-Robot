@@ -64,4 +64,4 @@ python main.py
 各候選方法使用獨立環境與 adapter；共用資料格式與測試集。每次實驗記錄資料、模型、程式版本、硬體及參數。模型權重、大型音訊與敏感資訊不提交 Git。正式控制前須驗證安全機制及硬體協定。
 
 ## 狀態
-共用介面、Schema、前處理與驗證工具、系統設定、五個模型環境定義、測試集規格及評估程式已建立。Whisper 與 Zipformer 已在 CPU 上實際推論（各 1 句冒煙測試）；SenseVoice、WeNet、WeNet 2.0 的實際推論、測試集錄音、GPU 驗證、實體控制與 Jetson 部署尚未完成。
+共用介面、Schema、前處理與驗證工具、系統設定、五個模型環境定義、測試集規格及評估程式已建立。Whisper、Zipformer 與 SenseVoice 已在 CPU 上實際推論（各 1 句冒煙測試）；WeNet、WeNet 2.0 的實際推論、測試集錄音、GPU 驗證、實體控制與 Jetson 部署尚未完成。

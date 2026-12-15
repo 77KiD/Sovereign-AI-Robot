@@ -26,4 +26,4 @@ An et al., arXiv 2024（預印本）。<https://arxiv.org/abs/2407.04051>
 環境見 `14_Environments/sensevoice`；adapter 見 `03_Modules/ASR/sensevoice/adapter.py`。短句不掛 VAD、`use_itn=False`。
 
 ## 實驗證據與結論
-尚未實際推論。
+[EXP-ASR-003](../../../07_Experiments/EXP-ASR-003_sensevoice_smoke.md)：CPU 冒煙測試，流程可用；靜音與白噪音皆被誤判為語音。

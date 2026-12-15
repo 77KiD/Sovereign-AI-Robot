@@ -23,4 +23,4 @@ Zhang et al., INTERSPEECH 2022。<https://arxiv.org/abs/2203.15455>
 環境見 `14_Environments/wenet2`（與 wenet 相同套件）；adapter 見 `03_Modules/ASR/wenet2/adapter.py`。`reverse_weight=0.3`、`context_score=6.0` 為暫定值。
 
 ## 實驗證據與結論
-尚未實際推論。
+尚未實際推論。2026-12-15 嘗試時，`wenet` 套件查詢的 ModelScope 下載清單回傳空白（`TotalCount: 0`），無法自動取得 `wenetspeech` 權重；須自 WeNet 文件所列的其他來源手動下載後以 `model_name` 指向本機目錄。

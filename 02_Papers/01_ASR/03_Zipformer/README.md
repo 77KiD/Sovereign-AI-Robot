@@ -24,4 +24,4 @@ Yao et al., ICLR 2024。<https://arxiv.org/abs/2310.11230>
 環境見 `14_Environments/zipformer`；adapter 見 `03_Modules/ASR/zipformer/adapter.py`，`model_name` 指向模型目錄。
 
 ## 實驗證據與結論
-尚未實際推論。
+[EXP-ASR-002](../../../07_Experiments/EXP-ASR-002_zipformer_smoke.md)：CPU 冒煙測試，流程可用；int8 搭配 greedy 解碼出現截斷。

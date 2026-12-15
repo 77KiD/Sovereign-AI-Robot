@@ -10,7 +10,10 @@
 - [ ] 錄製共用語音測試集
 - [x] Whisper 首次實際推論（CPU 冒煙測試，EXP-ASR-001）
 - [x] Zipformer 首次實際推論（CPU 冒煙測試，EXP-ASR-002）
-- [ ] SenseVoice、WeNet、WeNet 2.0 實際推論
+- [x] SenseVoice 首次實際推論（CPU 冒煙測試，EXP-ASR-003）
+- [ ] WeNet、WeNet 2.0 實際推論（官方權重下載清單回傳空白，須改用其他來源）
+- [ ] 評估共用 VAD 前級（三種方法在無語音輸入時皆輸出文字）
+- [x] 公開語音資料庫調查
 - [ ] 五種方法在共用測試集上的評估
 - [ ] 比較與選型
 - [ ] LLM 介面整合

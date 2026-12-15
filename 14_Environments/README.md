@@ -28,8 +28,8 @@ Zipformer 使用 sherpa-onnx，不需 PyTorch；其 GPU 版需另裝含 CUDA 的
 |---|---|---|---|
 | whisper | `openai-whisper` | 已安裝並實際推論（EXP-ASR-001） | 未驗證 |
 | zipformer | `sherpa-onnx` | 已安裝並實際推論（EXP-ASR-002） | 未驗證 |
-| sensevoice | `funasr`、`torchaudio` | 見下方 | 未驗證 |
-| wenet | `wenet`（自 GitHub 安裝）、`torchaudio` | 見下方 | 未驗證 |
+| sensevoice | `funasr`、`torchaudio` | 已安裝並實際推論（EXP-ASR-003） | 未驗證 |
+| wenet | `wenet`（自 GitHub 安裝）、`torchaudio` | 已安裝、可匯入；權重下載失敗，未推論 | 未驗證 |
 | wenet2 | 同 wenet | 同 wenet | 未驗證 |
 
 驗證紀錄為各資料夾的 `verified_linux_cpu.json`。`setup_env.ps1` 尚未在 Windows 上執行過。
@@ -40,6 +40,6 @@ Zipformer 使用 sherpa-onnx，不需 PyTorch；其 GPU 版需另裝含 CUDA 的
 | whisper | `openaipublic.azureedge.net` |
 | sensevoice | `www.modelscope.cn`（`iic/SenseVoiceSmall`） |
 | zipformer | GitHub Releases（k2-fsa/sherpa-onnx，`asr-models`） |
-| wenet／wenet2 | 由 `wenet` 套件自動下載（`wenetspeech`） |
+| wenet／wenet2 | `wenet` 套件自 `modelscope.cn` 查詢下載清單；2026-12-15 清單回傳空白，須手動下載 |
 
 權重存放與紀錄方式見 `06_Models/README.md`。

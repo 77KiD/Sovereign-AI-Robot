@@ -1,6 +1,6 @@
 # ASR 共同介面研究筆記
 
-日期：2026-12-14｜狀態：Whisper 與 Zipformer 已經共同介面實際推論（CPU，見 EXP-ASR-001、EXP-ASR-002）；SenseVoice、WeNet、WeNet 2.0 的 adapter 已寫成但**尚未實際推論**。
+日期：2026-12-14｜狀態：Whisper 與 Zipformer 已經共同介面實際推論（CPU，見 EXP-ASR-001、EXP-ASR-002）；SenseVoice 亦已推論（EXP-ASR-003）；WeNet、WeNet 2.0 的 adapter 已寫成但**尚未實際推論**（權重下載失敗）。
 
 ## 1. 為什麼先做共同介面
 五篇論文的解碼方式不同（自回歸、CTC、Transducer、CTC＋重新評分），官方程式的輸入、輸出也不同。若各自量測，前處理、計時範圍、簡繁與標點處理的差異會混進 CER 與 RTF。共同介面把這些步驟固定下來，使比較只反映模型本身。
@@ -65,7 +65,7 @@ WAV ─ validate_wav ─┬─ 音量門檻 ─ _infer()（各 adapter）─ str
 | WeNet（2021）基準 | 已決定：以 U2++ 關閉反向評分近似，報告須註明 |
 | Zipformer 中文權重 | 冒煙測試暫用 `sherpa-onnx-zipformer-multi-zh-hans-2023-9-2`；正式候選、授權、fp32 或 int8 待定 |
 | Zipformer 解碼方式 | greedy 在 int8 出現截斷；是否統一採 `modified_beam_search` 待定 |
-| VAD 前級 | 音量門檻擋不住噪音；是否加入共用 VAD（例：Silero VAD）待定 |
+| VAD 前級 | Whisper turbo、Zipformer、SenseVoice 在無語音輸入時皆輸出文字，音量門檻擋不住噪音；建議列為必要，採用哪種 VAD 待定 |
 | 熱詞的簡繁 | 權重多以簡體訓練；熱詞可能須以簡體輸入才會生效，待實測 |
 | 數字寫法 | 測試集標註一律用國字（見 `05_Datasets/ASR_Commands`）；模型輸出阿拉伯數字時仍算錯，是否在評估前正規化待定 |
 | 簡轉繁設定 | 暫用 `s2tw`（逐字）；`s2twp` 會改寫詞彙，可能影響 CER |
