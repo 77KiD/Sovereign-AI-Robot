@@ -1,0 +1,60 @@
+{
+  "adapter": "zipformer",
+  "config": {
+    "model_name": "/tmp/claude-0/s/696976048062/scratchpad/models/zipformer/sherpa-onnx-zipformer-multi-zh-hans-2023-9-2",
+    "device": "cpu",
+    "language": "zh",
+    "hotwords": [],
+    "chinese_variant": "s2tw",
+    "min_rms_dbfs": -60,
+    "options": {
+      "encoder": "encoder-epoch-20-avg-1.onnx",
+      "decoder": "decoder-epoch-20-avg-1.onnx",
+      "joiner": "joiner-epoch-20-avg-1.onnx",
+      "num_threads": 4
+    }
+  },
+  "manifest": "05_Datasets/ASR_Public/fleurs_cmn_test/manifest.jsonl",
+  "warmup": 1,
+  "load_time_ms": 1063.3351630003745,
+  "peak_memory_mb": 850.2421875,
+  "environment": {
+    "python": "3.11.18",
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "packages": {
+      "sherpa-onnx": "2.0.4",
+      "numpy": "2.4.6",
+      "opencc-python-reimplemented": "0.1.7"
+    },
+    "git_commit": "aa34f30"
+  },
+  "overall": {
+    "count": 945,
+    "errors": 0,
+    "cer": 0.10705370915720096,
+    "sentence_accuracy": 0.31534391534391537,
+    "missed_speech": 0,
+    "rtf_median": 0.024766753105580075,
+    "rtf_p95": 0.032825799019670074,
+    "rtf_max": 0.04109015143362854,
+    "latency_ms_median": 277.0894790000966,
+    "latency_ms_p95": 441.34410100014065,
+    "latency_ms_max": 658.422853999582
+  },
+  "by_category": {
+    "general": {
+      "count": 945,
+      "errors": 0,
+      "cer": 0.10705370915720096,
+      "sentence_accuracy": 0.31534391534391537,
+      "missed_speech": 0,
+      "rtf_median": 0.024766753105580075,
+      "rtf_p95": 0.032825799019670074,
+      "rtf_max": 0.04109015143362854,
+      "latency_ms_median": 277.0894790000966,
+      "latency_ms_p95": 441.34410100014065,
+      "latency_ms_max": 658.422853999582
+    }
+  }
+}

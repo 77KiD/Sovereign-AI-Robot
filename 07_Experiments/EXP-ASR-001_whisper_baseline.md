@@ -9,7 +9,7 @@
 
 ## 模型及資料版本
 - 模型：openai-whisper 20250625；權重 tiny、base、small、medium、turbo（官方下載）。
-- 語音：AISHELL-1 測試句 `BAC009S0724W0121`，4.28 秒，取自 WeNet 程式庫 `test/resources`。標註「廣州市房地產中介協會分析」為依 AISHELL 公開標註記憶填寫，未對照原始標註檔。
+- 語音：AISHELL-1 測試句 `BAC009S0724W0121`，4.28 秒，取自 WeNet 程式庫 `test/resources`。標註「廣州市房地產中介協會分析」已於 2026-12-15 對照 AISHELL-1 官方標註檔確認（此句屬官方開發集）。
 - 無語音：程式產生的 3 秒全零靜音；3 秒高斯白噪音（RMS 約 −41 dBFS）。
 
 ## 硬體與環境
