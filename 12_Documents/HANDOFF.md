@@ -1,7 +1,7 @@
 # 交接文件：雲端工作階段 → 本機 Claude Code
 
 撰寫日期：2026-12-15。對象：在使用者本機（Windows 11、RTX 5080 16 GB、64 GB RAM）接手的 Claude Code。
-專案規則與指令見根目錄 [`CLAUDE.md`](../CLAUDE.md)。分支：`claude/sleepy-hypatia-3g22kt`。
+專案規則與指令見根目錄 [`CLAUDE.md`](../CLAUDE.md)。分支：`main`（雲端階段的成果已由 PR #1 合併）。
 
 ## 1. 研究計畫與目前位置
 三階段（[`01_Research/asr_research_plan.md`](../01_Research/asr_research_plan.md)）：
@@ -52,7 +52,6 @@ SenseVoice 與 Zipformer 準確率分不出高下，差別在記憶體；Whisper
 ```powershell
 git clone https://github.com/77KiD/Sovereign-AI-Robot.git
 cd Sovereign-AI-Robot
-git checkout claude/sleepy-hypatia-3g22kt
 
 # 4.1 先建一個環境，確認腳本與 GPU
 .\14_Environments\setup_env.ps1 -Model whisper -TorchIndex https://download.pytorch.org/whl/cu128
