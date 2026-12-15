@@ -6,6 +6,7 @@
 """
 import argparse
 import json
+import math
 import platform
 import statistics
 import subprocess
@@ -49,6 +50,26 @@ def environment() -> dict:
     return info
 
 
+def peak_memory_mb():
+    """本行程的峰值常駐記憶體（MB）；含模型與執行環境。無法取得時回傳 None。"""
+    try:
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        return peak / 2**20 if sys.platform == 'darwin' else peak / 1024
+    except ImportError:      # Windows 無 resource 模組
+        try:
+            import psutil
+            return psutil.Process().memory_info().peak_wset / 2**20
+        except (ImportError, AttributeError):
+            return None
+
+
+def percentile(values: list, q: float) -> float:
+    """最近序位法（nearest-rank）百分位數。"""
+    ordered = sorted(values)
+    return ordered[max(0, math.ceil(len(ordered) * q / 100) - 1)]
+
+
 def summarize(rows: list[dict]) -> dict:
     """rows：每筆含 category、text（標註）、keywords 與 result（共同介面輸出）。"""
     def group_metrics(group: list[dict]) -> dict:
@@ -74,8 +95,10 @@ def summarize(rows: list[dict]) -> dict:
         timed = [r['result'] for r in group if 'rtf' in r['result']]
         if timed:
             out['rtf_median'] = statistics.median(t['rtf'] for t in timed)
+            out['rtf_p95'] = percentile([t['rtf'] for t in timed], 95)
             out['rtf_max'] = max(t['rtf'] for t in timed)
             out['latency_ms_median'] = statistics.median(t['latency_ms'] for t in timed)
+            out['latency_ms_p95'] = percentile([t['latency_ms'] for t in timed], 95)
             out['latency_ms_max'] = max(t['latency_ms'] for t in timed)
         return out
 
@@ -93,14 +116,17 @@ def main() -> None:
     parser.add_argument('--model-name')
     parser.add_argument('--device')
     parser.add_argument('--hotwords', nargs='*')
+    parser.add_argument('--option', action='append', default=[], metavar='KEY=VALUE',
+                        help='模型專屬參數，可重複；值以 JSON 解析，失敗則視為字串')
     parser.add_argument('--warmup', type=int, default=1, help='計時前以第一筆音訊暖機的次數')
+    parser.add_argument('--limit', type=int, help='只評估前 N 筆（試跑用）')
     parser.add_argument('--out', type=Path, help='預設 09_Results/ASR/<模型>_<時間>/')
     args = parser.parse_args()
 
     problems = check_manifest(args.manifest)
     if problems:
         sys.exit('Manifest problems:\n' + '\n'.join(problems))
-    items = load_manifest(args.manifest)
+    items = load_manifest(args.manifest)[:args.limit]
     name, config = asr_config(load_config())
     if args.model and args.model != name:
         name, config.model_name, config.options = args.model, '', {}
@@ -110,6 +136,12 @@ def main() -> None:
         config.device = args.device
     if args.hotwords is not None:
         config.hotwords = args.hotwords
+    for pair in args.option:
+        key, _, value = pair.partition('=')
+        try:
+            config.options[key] = json.loads(value)
+        except json.JSONDecodeError:
+            config.options[key] = value
 
     rows = []
     with create(name, config) as asr:
@@ -120,15 +152,16 @@ def main() -> None:
             validate(result, 'asr_result')
             rows.append({**item, 'result': result})
         load_time_ms = asr.load_time_ms
+        peak_mb = peak_memory_mb()
 
     out = args.out or ROOT / '09_Results/ASR' / f"{name}_{time.strftime('%Y%m%d_%H%M%S')}"
     out.mkdir(parents=True, exist_ok=True)
     (out / 'results.jsonl').write_text(
         ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows), encoding='utf-8')
     summary = {'adapter': name, 'config': vars(config), 'manifest': str(args.manifest), 'warmup': args.warmup,
-               'load_time_ms': load_time_ms, 'environment': environment(), **summarize(rows)}
+               'load_time_ms': load_time_ms, 'peak_memory_mb': peak_mb, 'environment': environment(), **summarize(rows)}
     (out / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps({k: summary[k] for k in ('adapter', 'overall')}, ensure_ascii=False, indent=2))
+    print(json.dumps({k: summary[k] for k in ('adapter', 'peak_memory_mb', 'overall')}, ensure_ascii=False, indent=2))
     print(f'Written to {out}')
 
 

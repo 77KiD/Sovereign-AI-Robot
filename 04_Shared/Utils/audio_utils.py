@@ -37,29 +37,23 @@ def audio_stats(path: Path) -> dict:
 
 
 def convert_to_asr_wav(src: Path, dst: Path) -> dict:
-    """把未壓縮 PCM WAV（8/16/24/32-bit、任意取樣率與聲道數）轉成共同輸入規格。
+    """把 WAV（8/16/24/32-bit 整數或 32/64-bit 浮點、任意取樣率與聲道數）轉成共同輸入規格。
 
     多聲道取平均；重新取樣使用 scipy.signal.resample_poly（含抗混疊濾波）。
     不做增益或降噪，避免前處理改變各模型的比較條件。回傳轉換後的 audio_stats。
     """
     import numpy as np
-    with wave.open(str(src), 'rb') as audio:
-        if audio.getcomptype() != 'NONE':
-            raise ValueError('Only uncompressed PCM WAV is supported')
-        rate, channels, width = audio.getframerate(), audio.getnchannels(), audio.getsampwidth()
-        pcm = audio.readframes(audio.getnframes())
-    if width == 1:      # 8-bit WAV 為無號數
-        data = (np.frombuffer(pcm, dtype=np.uint8).astype(np.float64) - 128) / 128
-    elif width == 2:
-        data = np.frombuffer(pcm, dtype='<i2').astype(np.float64) / 32768
-    elif width == 3:
-        raw = np.frombuffer(pcm, dtype=np.uint8).reshape(-1, 3).astype(np.int32)
-        value = raw[:, 0] | (raw[:, 1] << 8) | (raw[:, 2] << 16)
-        data = np.where(value >= 1 << 23, value - (1 << 24), value) / float(1 << 23)
-    elif width == 4:
-        data = np.frombuffer(pcm, dtype='<i4').astype(np.float64) / float(1 << 31)
+    from scipy.io import wavfile
+    rate, data = wavfile.read(str(src))
+    if data.dtype == np.uint8:          # 8-bit WAV 為無號數
+        data = (data.astype(np.float64) - 128) / 128
+    elif data.dtype.kind == 'i':        # scipy 把 24-bit 讀成靠左對齊的 int32
+        data = data.astype(np.float64) / float(1 << (8 * data.dtype.itemsize - 1))
+    elif data.dtype.kind == 'f':
+        data = data.astype(np.float64)
     else:
-        raise ValueError(f'Unsupported sample width: {width} bytes')
+        raise ValueError(f'Unsupported sample type: {data.dtype}')
+    channels = 1 if data.ndim == 1 else data.shape[1]
     data = data.reshape(-1, channels).mean(axis=1)
     if rate != TARGET_RATE and data.size:
         from scipy.signal import resample_poly

@@ -26,6 +26,8 @@ def main() -> None:
     parser.add_argument('--model-name', help='權重名稱或本機模型目錄')
     parser.add_argument('--device')
     parser.add_argument('--hotwords', nargs='*')
+    parser.add_argument('--option', action='append', default=[], metavar='KEY=VALUE',
+                        help='模型專屬參數，可重複；值以 JSON 解析，失敗則視為字串')
     parser.add_argument('--no-convert', action='store_true', help='不做簡轉繁')
     args = parser.parse_args()
     name, config = asr_config(load_config())
@@ -37,6 +39,12 @@ def main() -> None:
         config.device = args.device
     if args.hotwords is not None:
         config.hotwords = args.hotwords
+    for pair in args.option:
+        key, _, value = pair.partition('=')
+        try:
+            config.options[key] = json.loads(value)
+        except json.JSONDecodeError:
+            config.options[key] = value
     if args.no_convert:
         config.chinese_variant = None
     with create(name, config) as asr:

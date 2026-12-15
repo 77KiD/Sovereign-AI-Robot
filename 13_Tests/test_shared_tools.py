@@ -33,7 +33,7 @@ def tone(rate, seconds=1.0, freq=440, amp=0.5):
 
 @pytest.mark.parametrize('rate,channels,width', [(44100, 2, 2), (48000, 1, 4), (8000, 1, 1), (16000, 2, 2)])
 def test_convert_produces_asr_format(tmp_path, rate, channels, width):
-    scipy = pytest.importorskip('scipy') if rate != 16000 else None  # noqa: F841
+    pytest.importorskip('scipy')
     wave_f = np.repeat(tone(rate), channels)
     scale, offset = {1: (127, 128), 2: (32767, 0), 4: (2**31 - 1, 0)}[width]
     src = write(tmp_path / 'in.wav', wave_f * scale + offset, rate, channels, width)
@@ -42,6 +42,14 @@ def test_convert_produces_asr_format(tmp_path, rate, channels, width):
     assert stats['duration_s'] == pytest.approx(1.0, abs=0.01)
     assert stats['rms_dbfs'] == pytest.approx(20 * math.log10(0.5 / math.sqrt(2)), abs=0.5)
     assert not stats['clipped']
+
+
+def test_convert_accepts_float_wav(tmp_path):
+    wavfile = pytest.importorskip('scipy.io.wavfile')
+    wavfile.write(str(tmp_path / 'f.wav'), 16000, tone(16000).astype(np.float32))   # FLEURS 的格式
+    stats = convert_to_asr_wav(tmp_path / 'f.wav', tmp_path / 'o.wav')
+    validate_wav(tmp_path / 'o.wav')
+    assert stats['rms_dbfs'] == pytest.approx(20 * math.log10(0.5 / math.sqrt(2)), abs=0.1)
 
 
 def test_stats_of_silence_and_clipping(tmp_path):
