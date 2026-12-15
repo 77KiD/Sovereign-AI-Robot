@@ -142,3 +142,18 @@ def test_dataset_check_reports_problems(tmp_path):
     problems = check_manifest(tmp_path / 'm.jsonl')
     assert any('16 kHz' in p for p in problems) and any('duplicate id' in p for p in problems)
     assert any(p.startswith('line 3:') for p in problems)
+
+
+def test_compare_edit_ops_and_table(tmp_path):
+    from ASR.compare import edit_ops, table
+    assert edit_ops('把齒輪放好', '把齒輪放好') == (0, 0, 0)
+    assert edit_ops('把齒輪放好', '把尺輪放') == (1, 1, 0)
+    assert edit_ops('停止', '請停止') == (0, 0, 1)
+    run = tmp_path / 'set/run_a'
+    run.mkdir(parents=True)
+    rows = [{'category': 'general', 'text': '把齒輪放好', 'result': {'text': '把尺輪放好'}},
+            {'category': 'general', 'text': '移到3號', 'result': {'text': '移到三號'}}]
+    (run / 'results.jsonl').write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in rows), encoding='utf-8')
+    (run / 'summary.json').write_text(json.dumps({'adapter': 'mock', 'overall': {'count': 2, 'errors': 0}}), encoding='utf-8')
+    text = table(tmp_path / 'set')
+    assert '| run_a | 22.22% | 20.00% | 25.00% |' in text
