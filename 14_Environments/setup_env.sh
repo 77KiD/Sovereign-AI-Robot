@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 建立單一模型的獨立環境：bash 14_Environments/setup_env.sh <模型> [PyTorch 索引網址]
 # 模型：whisper / sensevoice / zipformer / wenet / wenet2
-# GPU 範例：bash 14_Environments/setup_env.sh whisper https://download.pytorch.org/whl/cu124
+# GPU 範例：bash 14_Environments/setup_env.sh whisper https://download.pytorch.org/whl/cu128
 set -euo pipefail
 MODEL="${1:?usage: setup_env.sh <model> [torch-index-url]}"
 TORCH_INDEX="${2:-}"

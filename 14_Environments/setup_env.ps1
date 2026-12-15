@@ -1,6 +1,6 @@
 # 建立單一模型的獨立環境：.\14_Environments\setup_env.ps1 -Model <模型> [-TorchIndex <PyTorch 索引網址>]
 # 模型：whisper / sensevoice / zipformer / wenet / wenet2
-# GPU 範例：.\14_Environments\setup_env.ps1 -Model whisper -TorchIndex https://download.pytorch.org/whl/cu124
+# GPU 範例：.\14_Environments\setup_env.ps1 -Model whisper -TorchIndex https://download.pytorch.org/whl/cu128
 param(
     [Parameter(Mandatory = $true)][ValidateSet('whisper', 'sensevoice', 'zipformer', 'wenet', 'wenet2')][string]$Model,
     [string]$TorchIndex = '',
