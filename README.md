@@ -5,6 +5,7 @@
 ## 研究文件
 - [研究目的與預期產出](01_Research/research_objective.md)
 - [系統架構與功能介面](01_Research/system_architecture.md)
+- [ASR 三階段研究計畫](01_Research/asr_research_plan.md)
 - [研究進度](01_Research/progress.md)
 - [技術決策紀錄](01_Research/decision_log.md)
 - [五篇 ASR 候選論文](02_Papers/01_ASR/README.md)
