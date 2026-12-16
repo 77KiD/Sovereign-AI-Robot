@@ -1,0 +1,120 @@
+{
+  "note": "隨機輸入、隨機初始化；只驗證維度與程式路徑，不代表準確率",
+  "intact_commit": "f0907464299f29a19844fdcae835f8a47749e5d9",
+  "torch": "2.15.0+cu132",
+  "python": "3.13.18",
+  "device": "cpu",
+  "config": {
+    "img_size": 224,
+    "num_frames": 8,
+    "history_size": 3,
+    "embed_dim": 192,
+    "frameskip": 5,
+    "raw_action_dim": 6,
+    "action_block_dim": 30,
+    "batch": 2,
+    "encoder_pretrained": false
+  },
+  "params": {
+    "encoder": 5501376,
+    "projector": 792768,
+    "predictor": 10791360,
+    "pred_proj": 792768,
+    "action_encoder": 172386,
+    "intent_actor": 2954300,
+    "total": 21004958
+  },
+  "shapes": {
+    "pixels": [
+      2,
+      8,
+      3,
+      224,
+      224
+    ],
+    "action": [
+      2,
+      8,
+      30
+    ],
+    "previous_action": [
+      2,
+      8,
+      30
+    ],
+    "emb": [
+      2,
+      8,
+      192
+    ],
+    "act_emb": [
+      2,
+      8,
+      192
+    ],
+    "forward_pred": [
+      2,
+      7,
+      192
+    ],
+    "forward_target": [
+      2,
+      7,
+      192
+    ],
+    "local_intent": [
+      2,
+      7,
+      192
+    ],
+    "goal_intent": [
+      2,
+      7,
+      192
+    ],
+    "actor_mean": [
+      14,
+      1,
+      30
+    ],
+    "actor_log_std": [
+      14,
+      1,
+      30
+    ],
+    "actor_input_features": 768,
+    "direct_plan": [
+      2,
+      5,
+      30
+    ]
+  },
+  "loss_terms": {
+    "loss": 0.3917790353298187,
+    "pred_loss": 0.2696595788002014,
+    "sigreg_loss": 0.7850528955459595,
+    "intent_loss": 0.10641840845346451,
+    "local_nll": 0.7137233018875122,
+    "goal_nll": 0.7009215354919434,
+    "local_mae": 0.7978386878967285,
+    "goal_mae": 0.7860444784164429,
+    "intent_mae": 0.7939072847366333
+  },
+  "loss_weights": {
+    "forward_weight": 1.0,
+    "sigreg": {
+      "weight": 0.02,
+      "kwargs": {
+        "knots": 17,
+        "num_proj": 1024
+      }
+    },
+    "intent": {
+      "local_weight": 0.1,
+      "goal_weight": 0.05
+    }
+  },
+  "grads_finite": true,
+  "params_without_grad": [],
+  "one_step_seconds_incl_backward": 1.014
+}

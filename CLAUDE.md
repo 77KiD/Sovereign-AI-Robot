@@ -1,8 +1,10 @@
 # 主權 AI 機械手臂（Sovereign AI Robot）
 
-以自然語言控制六軸工業手臂（RA605），推論全部在本地執行。目標邊緣裝置 Jetson Orin Nano 8GB，下游語言模型 TAIDE-8B。目前為第一階段：本地 ASR 選型。
+以自然語言控制六軸工業手臂（RA605），推論全部在本地執行。目標邊緣裝置 Jetson Orin Nano 8GB，下游語言模型 TAIDE-8B。目前有兩條研究線：本地 ASR 選型（第一階段），以及 **JEPA 從零訓練**（自行撰寫模型，不載入預訓練權重）。
 
 **接手前先讀 [`12_Documents/HANDOFF.md`](12_Documents/HANDOFF.md)**：目前進度、已驗證與未驗證項目、在本機重建環境的步驟。
+
+JEPA 研究線先讀 [`01_Research/jepa_research_plan.md`](01_Research/jepa_research_plan.md)（工作清單 P01–P10 與進度）與 [`01_Research/MODEL_ARCHITECTURE.md`](01_Research/MODEL_ARCHITECTURE.md)（自主模型設計）。
 
 ## 規則
 - 與使用者以繁體中文溝通；文件以繁體中文撰寫。
@@ -17,12 +19,14 @@
 |---|---|
 | `01_Research` | 研究計畫、進度、決策紀錄 |
 | `02_Papers/01_ASR` | 五篇論文筆記與共同介面研究筆記 |
+| `02_Papers/02_JEPA` | JEPA 閱讀筆記與 INTACT 原始碼解析 |
 | `03_Modules/ASR` | 各模型 adapter（`whisper`、`sensevoice`、`zipformer`、`wenet`、`wenet2`、`mock`）與 `registry.py` |
 | `04_Shared` | 共同介面 `Interfaces/`、Schema、`Utils/`、設定 `Config/` |
 | `05_Datasets` | 測試集清單與重建說明（音訊不在 Git） |
 | `06_Models` | 權重紀錄（權重不在 Git） |
 | `07_Experiments`、`09_Results` | 實驗紀錄與結果 |
 | `08_Evaluation/ASR` | 指標、清單工具、公開資料前處理、比較表 |
+| `08_Evaluation/JEPA` | JEPA 評估與檢查腳本 |
 | `13_Tests` | pytest |
 | `14_Environments` | 各模型獨立環境的需求檔與安裝腳本 |
 
