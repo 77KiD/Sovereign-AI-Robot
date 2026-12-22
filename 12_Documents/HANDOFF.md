@@ -1,104 +1,88 @@
-# 交接文件：雲端工作階段 → 本機 Claude Code
+# 交接文件
 
-撰寫日期：2026-12-15。對象：在使用者本機（Windows 11、RTX 5080 16 GB、64 GB RAM）接手的 Claude Code。
-專案規則與指令見根目錄 [`CLAUDE.md`](../CLAUDE.md)。分支：`main`（雲端階段的成果已由 PR #1 合併）。
+適用對象：任何接手本 repo 的程式模型或開發者。更新日期：2026-12-22。分支：`main`。
+本文件只引用 repo 內已存在的檔案；數字皆可在 `07_Experiments/` 或 `09_Results/` 對到。
 
-## 1. 研究計畫與目前位置
-三階段（[`01_Research/asr_research_plan.md`](../01_Research/asr_research_plan.md)）：
-1. **預訓練模型比較並選型 ← 目前在這裡**
-2. 選定模型微調
-3. 消融實驗
+## 1. 現在做哪一段
+- 階段一（預訓練 ASR 模型比較與選型）：CPU 上的公開測試集比較已完成，下一步是在實驗主機（Windows 11、RTX 5080）上驗證 GPU 環境。
 
-五個候選：Whisper、SenseVoice-Small、Zipformer、WeNet（以 U2++ 權重搭配 `reverse_weight=0` 近似 U2，使用者已同意）、WeNet 2.0。
-測試集為三層：A 公開通用語音、B 自錄手臂指令、C 負樣本與雜訊。
+## 2. 已驗證
+- 共同介面與共用工具
+  - 檔案：`04_Shared/Interfaces/asr_interface.py`、`04_Shared/Utils/`、`04_Shared/Config/`、`13_Tests/`
+  - 指令：`python -m pytest`、`python main.py`
+  - 結果：pytest 全部通過；`main.py` 印出 `Config OK: mode=simulation, ASR adapter=whisper (baseline).`（Linux、CPU）
+- Whisper 冒煙測試（1 句 AISHELL-1 語音＋靜音＋白噪音）
+  - 檔案：`07_Experiments/EXP-ASR-001_whisper_baseline.md`
+  - 結果：CER tiny 0.250、base 0.167、small 0.083、medium 0、turbo 0；turbo 在靜音與白噪音上輸出幻覺文字；固定 `temperature=0` 時 base／small／medium 在靜音上重複幻覺，改回官方溫度回退後為 `no_speech`
+- Zipformer 冒煙測試
+  - 檔案：`07_Experiments/EXP-ASR-002_zipformer_smoke.md`
+  - 結果：fp32 greedy CER 0.083；fp32 modified_beam_search CER 0；int8 greedy CER 0.333（截斷）；靜音輸出「嗯」
+- SenseVoice 冒煙測試
+  - 檔案：`07_Experiments/EXP-ASR-003_sensevoice_smoke.md`
+  - 結果：CER 0、延遲中位數 182 ms；靜音與白噪音皆輸出「我」
+- 公開測試集比較（4 核心 CPU、無 GPU）
+  - 檔案：`07_Experiments/EXP-ASR-004_public_pretrained_comparison.md`；逐句結果與摘要在 `09_Results/ASR/aishell1_test500/<執行名稱>/`、`09_Results/ASR/fleurs_cmn_test/<執行名稱>/`
+  - 指令：`python evaluate_asr.py <manifest> --model <模型> ...`、`python 08_Evaluation/ASR/compare.py 09_Results/ASR/fleurs_cmn_test 09_Results/ASR/aishell1_test500`
+  - 結果（AISHELL-1 500 句 CER）：zipformer_beam 2.92%、sensevoice_small 3.07%、zipformer_greedy 3.09%、whisper_medium 9.24%、whisper_small 12.27%、whisper_base 20.21%、whisper_tiny 27.94%
+  - 結果（FLEURS 945 句，純中文句 CER）：sensevoice_small 3.26%、zipformer_beam 3.54%、zipformer_greedy 3.67%、whisper_small 8.51%、whisper_base 16.56%、whisper_tiny 24.24%
+  - 結果（峰值記憶體，AISHELL-1）：zipformer 523–524 MB、sensevoice_small 2658 MB、whisper_medium 4969 MB
+- 環境安裝（Linux、CPU）
+  - 檔案：`14_Environments/<模型>/verified_linux_cpu.json`（五個模型各一份）
+  - 指令：`bash 14_Environments/setup_env.sh <模型>`
+  - 結果：whisper、sensevoice、zipformer 可安裝並推論；wenet 可安裝、可匯入
 
-## 2. 已完成
-| 項目 | 位置 | 驗證情形 |
-|---|---|---|
-| ASR 共同介面、輸出 Schema v1.1 | `04_Shared/Interfaces`、`04_Shared/Schemas` | pytest 25 項通過（Linux） |
-| 音訊前處理、JSON 驗證、設定檔與載入器 | `04_Shared/Utils`、`04_Shared/Config` | 同上 |
-| 六個 adapter 與註冊表 | `03_Modules/ASR` | whisper、sensevoice、zipformer 已實際推論；wenet、wenet2 只確認可匯入 |
-| 評估工具 | `evaluate_asr.py`、`08_Evaluation/ASR` | 已用於 EXP-ASR-004 |
-| 五個模型環境定義 | `14_Environments` | 僅 Linux CPU 驗證 |
-| A 層測試集清單（FLEURS 945 句、AISHELL-1 500 句） | `05_Datasets/ASR_Public` | 清單在 Git，音訊須重新下載 |
-| B 層句表（36 句） | `05_Datasets/ASR_Commands/sentences.tsv` | 草稿，使用者尚未審閱，尚未錄音 |
-| 公開語料調查 | `05_Datasets/public_sources.md` | — |
-| CPU 比較結果 | `09_Results/ASR`、[`EXP-ASR-004`](../07_Experiments/EXP-ASR-004_public_pretrained_comparison.md) | — |
+## 3. 未驗證
+- 還沒在 Windows 上執行過 `14_Environments/setup_env.ps1`。
+- 還沒在任何 GPU 上執行過推論；adapter 的 `device='cuda'` 路徑沒有被執行過。
+- 還沒確認 `cu128` 版 PyTorch 在 RTX 5080 上可實際運算（目前只是依 PyTorch 發行說明）。
+- 還沒取得 WeNet／WeNet 2.0 權重，兩者都還沒推論。
+- 還沒跑 Whisper turbo 的 AISHELL-1 評估（背景工作逾時中止，無結果），還沒跑 Whisper medium／turbo 的 FLEURS 評估。
+- 還沒量測 GPU 顯示記憶體；`summary.json` 的峰值記憶體是主記憶體 RSS。
+- 還沒確認 sherpa-onnx（Zipformer）的 CUDA 版安裝方式。
+- 還沒實作 VAD 前級，還沒量測誤觸發率（目前只有冒煙測試的定性結果）。
+- 還沒錄製 `05_Datasets/ASR_Commands`（句表為草稿，尚未審閱）。
+- 還沒建立負樣本測試集，還沒下載 Common Voice zh-TW。
+- 還沒在清單中加入 train／dev／test 欄位。
+- 還沒在 Windows 上重建 `05_Datasets/ASR_Public` 的音訊，也還沒比對重建後的 `manifest.jsonl` 與 Git 版本是否一致。
 
-### 目前的比較結論（CPU，詳見 EXP-ASR-004）
-| 模型 | AISHELL-1 CER | FLEURS 純中文句 CER | 峰值記憶體 |
-|---|---|---|---|
-| Zipformer（greedy／beam） | 3.09%／2.92% | 3.67%／3.54% | 約 0.5–0.85 GB |
-| SenseVoice-Small | 3.07% | 3.26% | 約 2.7 GB |
-| Whisper medium | 9.24% | 未跑 | 約 5.0 GB |
-| Whisper small | 12.27% | 8.51% | 約 2.0 GB |
+## 4. 禁止改動
+- `04_Shared/Config/system.yaml` 的 `safety.allow_real_robot`：必須維持 `false`；實體手臂控制尚未實作。
+- `04_Shared/Config/system.yaml` 的 `system.mode`：必須維持 `simulation`。
+- `04_Shared/Config/loader.py` 的設定檢查：它負責拒絕非模擬模式與實體控制，不得移除或放寬。
+- `05_Datasets/ASR_Public/*/manifest.jsonl`：各階段必須用同一份測試集，改了就無法和既有結果比較。
+- `09_Results/ASR/aishell1_test500/`、`09_Results/ASR/fleurs_cmn_test/`：既有 CPU 結果，新結果寫到新資料夾，不得覆蓋。
+- `04_Shared/Schemas/asr_result.schema.json`：所有 adapter 與評估程式依賴此格式。
+- `run_asr.py`、`evaluate_asr.py` 的位置：必須留在專案根目錄（原因見第 6 段）。
+- `03_Modules/ASR/whisper/adapter.py` 的溫度設定：不得固定 `temperature=0`（EXP-ASR-001 已證實會造成靜音幻覺）。
+- `.gitignore` 中排除權重、音訊、`.venvs/` 的規則：這些檔案不得進 Git。
 
-SenseVoice 與 Zipformer 準確率分不出高下，差別在記憶體；Whisper 落後。**這還不是選型結論**：延遲與記憶體是 CPU 數字，資料不是手臂指令，也還沒量誤觸發率。
+## 5. 下一步（只做這一件）：在實驗主機驗證 Whisper 的 GPU 環境
+- 要改的檔案
+  - 新增 `14_Environments/whisper/verified_windows_gpu.json`
+  - 更新 `14_Environments/README.md` 表格中 whisper 的「Windows／GPU」欄
+- 要下的指令（PowerShell，專案根目錄）
+  ```powershell
+  .\14_Environments\setup_env.ps1 -Model whisper -TorchIndex https://download.pytorch.org/whl/cu128
+  .\.venvs\whisper\Scripts\python.exe 14_Environments\check_env.py whisper | Out-File -Encoding utf8 14_Environments\whisper\verified_windows_gpu.json
+  .\.venvs\whisper\Scripts\python.exe -m pip install pytest
+  .\.venvs\whisper\Scripts\python.exe -m pytest
+  .\.venvs\whisper\Scripts\python.exe -c "import numpy as n, scipy.io.wavfile as w; t=n.arange(48000)/16000; w.write('gpu_test.wav', 16000, (0.1*n.sin(2*n.pi*440*t)*32767).astype('int16'))"
+  .\.venvs\whisper\Scripts\python.exe run_asr.py gpu_test.wav --model whisper --model-name small --device cuda
+  ```
+- 怎樣算做完
+  - `verified_windows_gpu.json` 中所有 `imports` 為 `ok`，`cuda_available` 為 `true`，`gpu` 為 RTX 5080
+  - pytest 全部通過
+  - `run_asr.py` 輸出的 JSON 通過 Schema 驗證，`status` 為 `success` 或 `no_speech`（不是 `error`），執行中沒有 CUDA 相關錯誤或警告
+  - `14_Environments/README.md` 已更新，兩個檔案已提交；`gpu_test.wav` 不提交
 
-## 3. 未驗證或未完成（接手後優先處理）
-1. **`setup_env.ps1` 從未在 Windows 執行過。** 先跑一個模型確認腳本可用再跑其他。
-2. **GPU 完全未驗證。** 雲端容器沒有 GPU。`cu128` 的說法來自 PyTorch 發行說明。adapter 的 `device='cuda'` 路徑沒被執行過。
-3. **Zipformer 的 GPU**：adapter 以 `provider=<device>` 傳給 sherpa-onnx；PyPI 的 `sherpa-onnx` 是 CPU 版，CUDA 版的安裝方式未確認（查 sherpa-onnx 官方文件）。CPU 上已夠快，可先以 CPU 比較。
-4. **WeNet／WeNet 2.0 無權重**：`wenet.load_model('wenetspeech')` 向 ModelScope 查下載清單時回傳空白（`StopIteration`）。需改從 WeNet 官方文件的預訓練模型連結手動下載，再把本機路徑傳給 `--model-name`；adapter 是否能直接吃本機路徑未測。另外 `wenet` 套件在 Windows 上能否安裝未測，不行就用 WSL2。
-5. **Whisper turbo** 未跑完（雲端背景工作逾時）；medium 未跑 FLEURS；large-v3 未跑。
-6. **誤觸發**：冒煙測試中 Whisper turbo、Zipformer、SenseVoice 對靜音或白雜訊都會輸出文字（EXP-ASR-001 至 003）。`min_rms_dbfs: -60` 只擋得住數位靜音。需要共用 VAD 前級，尚未選定也未實作。
-7. **數字寫法**：Whisper 會把中文數字寫成阿拉伯數字，目前的 CER 正規化不處理。錄 B 層前要先定標註規則。
-8. C 層負樣本未建立；Common Voice zh-TW 需使用者以帳號下載。
-9. 清單尚無 train／dev／test 欄位（階段二需要，測試集語者不可出現在訓練集）。
+## 6. 已知的坑
+- 匯入路徑：編號資料夾不是套件，匯入寫 `Interfaces.*`、`Utils.*`、`ASR.*`；`ASR` 是跨 `03_Modules` 與 `08_Evaluation` 的命名空間套件，不要加 `__init__.py`；根目錄腳本若移進 `03_Modules/ASR/`，`import whisper` 會解析到同名 adapter 資料夾。
+- 環境：每個模型一個虛擬環境（`.venvs/<模型>`）；RTX 50 系列需要 `cu128` 以上的 PyTorch；`check_env.py` 回報 `cuda_available: true` 不代表能運算，必須實際推論一次。
+- 權重：Zipformer 要用 `--option encoder=encoder-epoch-20-avg-1.onnx` 等三個選項指定 fp32 檔，否則可能取到 int8 版（EXP-ASR-002 中 int8 greedy 會截斷）；WeNet 的 `wenet.load_model('wenetspeech')` 向 ModelScope 查詢時回傳空清單，需另尋下載來源。
 
-## 4. 在本機重建的步驟
-前置：Python 3.11（雲端以 3.11 驗證 sensevoice／zipformer／wenet，3.13 驗證 whisper）、Git、NVIDIA 驅動（`nvidia-smi` 可用）、ffmpeg 非必要（adapter 自行讀 WAV）。
-
-```powershell
-git clone https://github.com/77KiD/Sovereign-AI-Robot.git
-cd Sovereign-AI-Robot
-
-# 4.1 先建一個環境，確認腳本與 GPU
-.\14_Environments\setup_env.ps1 -Model whisper -TorchIndex https://download.pytorch.org/whl/cu128
-.\.venvs\whisper\Scripts\Activate.ps1
-pip install pytest
-python -m pytest            # 預期 25 passed
-python main.py              # 預期 Config OK
-python 14_Environments\check_env.py whisper > 14_Environments\whisper\verified_windows_gpu.json
-```
-`check_env.py` 的 `cuda_available` 須為 `true`，且要**實際跑一次 GPU 推論**才算驗證（RTX 50 系列用舊版 CUDA 套件時 `is_available()` 可能為真但運算失敗）。若 PowerShell 擋腳本：`Set-ExecutionPolicy -Scope Process RemoteSigned`。若 `> ` 重導輸出成 UTF-16，改用 `| Out-File -Encoding utf8`。
-
-```powershell
-# 4.2 其他環境
-.\14_Environments\setup_env.ps1 -Model sensevoice -TorchIndex https://download.pytorch.org/whl/cu128
-.\14_Environments\setup_env.ps1 -Model zipformer
-.\14_Environments\setup_env.ps1 -Model wenet -TorchIndex https://download.pytorch.org/whl/cu128
-```
-
-### 4.3 資料（音訊不在 Git）
-依 [`05_Datasets/ASR_Public/README.md`](../05_Datasets/ASR_Public/README.md)：
-- FLEURS：`https://storage.googleapis.com/xtreme_translations/FLEURS102/cmn_hans_cn.tar.gz`（2.5 GB）→ `prepare_public.py fleurs`
-- AISHELL-1：<https://www.openslr.org/33/> 的 `data_aishell.tgz`（15 GB，內含每位語者一個 tar.gz，需再解一層）→ `prepare_public.py aishell1 ... --limit 500`
-
-重建後 `manifest.jsonl` 應與 Git 內的完全相同（`git diff` 無差異）；有差異就代表抽樣或轉換不一致，先查明再評估。
-
-### 4.4 權重
-| 模型 | 取得方式 |
-|---|---|
-| Whisper | 第一次 `load_model` 自動下載到 `~/.cache/whisper` |
-| SenseVoice | funasr 自動從 ModelScope 下載 `iic/SenseVoiceSmall`（約 0.9 GB） |
-| Zipformer | 從 k2-fsa/sherpa-onnx 的 GitHub Releases（標籤 `asr-models`）下載 `sherpa-onnx-zipformer-multi-zh-hans-2023-9-2.tar.bz2`，解到 `06_Models/` 下，路徑傳給 `--model-name` |
-| WeNet | 見第 3 節第 4 點 |
-
-取得後在 `06_Models/README.md` 記錄來源、版本、授權、SHA256。
-
-### 4.5 重跑評估（GPU）
-指令範本見 EXP-ASR-004 與 `CLAUDE.md`，加上 `--device cuda`，輸出到新資料夾（例如 `09_Results/ASR/aishell1_test500_gpu/`），不要覆蓋 CPU 結果。Zipformer 的三個檔名選項（`encoder-epoch-20-avg-1.onnx` 等）必須帶，否則會找不到檔案或取到 int8 版；int8 版在冒煙測試中會截斷句子。
-完成後新增 `EXP-ASR-005`，記錄 GPU 型號、驅動、顯示記憶體用量（`summary.json` 的峰值記憶體是主記憶體 RSS，不含 VRAM；需另以 `torch.cuda.max_memory_allocated()` 或 `nvidia-smi` 量測，評估程式尚未支援）。
-
-## 5. 等使用者決定的事
-- 選型準則與門檻（`asr_research_plan.md` 內是草稿）
-- 階段一是否一律不用熱詞
-- B 層句表審閱、錄音人數與每人遍數、數字的標註寫法
-- 是否有商用需求（影響可否使用非商用授權語料）
-- VAD 方案
-- Zipformer 正式採用哪一份權重、WeNet 權重來源
-- 階段二若選 Zipformer 或 WeNet，訓練框架（icefall、wenet）在 Windows 上多半需 WSL2，未驗證
-
-## 6. 雲端環境留下但帶不走的東西
-雲端容器的虛擬環境、下載的權重與音訊都不會保留。Git 內有的是程式、清單、設定、文件與 `09_Results` 的逐句結果，足以重建。
+## 7. 回報格式
+完成任何工作後只回報以下四項，不得重寫架構與研究動機：
+- 做完了：改了哪些檔案、跑了哪些指令
+- 數字：實際量到的數字與其所在檔案（`07_Experiments/` 或 `09_Results/` 或 `14_Environments/`）
+- 沒做：本來要做但沒做的事與原因
+- 下一步：只寫一件
